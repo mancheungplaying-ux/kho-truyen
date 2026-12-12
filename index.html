@@ -335,6 +335,7 @@ dialog .row{justify-content:flex-end}
       <button id="bOpen2" class="only-narrow">Mở tệp…</button>
       <button id="bNew" title="Văn bản mới">Văn bản mới</button>
       <button id="bSaveAs" title="Ctrl+Shift+S">Lưu thành…</button>
+      <button id="bSpace" title="Mỗi đoạn cách nhau 1 dòng trống">Giãn cách đoạn</button>
       <div class="row only-narrow" style="margin:0">
         <button id="bFontDn2" style="flex:1">A−</button>
         <button id="bFontUp2" style="flex:1">A+</button>
@@ -565,6 +566,7 @@ dialog .row{justify-content:flex-end}
     <details open><summary>Bắt đầu</summary>
       <p>Bấm <b>Mở tệp</b> (Ctrl+O) hoặc kéo thả tệp .txt vào cửa sổ. Có thể dán văn bản trực tiếp. Bảng mã UTF-8, UTF-16, Windows-1258 được tự nhận. Khi lưu luôn ghi UTF-8, giữ kiểu xuống dòng như tệp gốc.</p>
       <p><b>Lưu</b> (Ctrl+S): trên Chrome / Edge ghi đè thẳng vào tệp gốc. Trên iPhone hiện bảng Chia sẻ, chọn "Lưu vào Tệp". Văn bản đang làm được tự lưu nháp, lần mở sau có thanh <b>Mở lại</b>.</p>
+      <p><b>Khoảng cách đoạn</b>: văn bản dán vào được tự giãn để mỗi đoạn cách nhau 1 dòng trống. Với tệp mở sẵn có các đoạn dính sát, bấm ⋯ → <b>Giãn cách đoạn</b> (có thể hoàn tác).</p>
       <p><b>Tập trung</b>: ẩn hết thanh bên, chỉ còn trang viết. Esc để thoát.</p>
     </details>
     <details><summary>Mục lục</summary>
@@ -1206,7 +1208,7 @@ $('bCloseSide').onclick = () => BC.remove('tools');
 $('bMore').onclick = () => { BC.remove('tools'); BC.toggle('moreopen'); };
 $('scrim').onclick = () => { BC.remove('tools'); BC.remove('moreopen'); };
 // Bấm lệnh trong menu "⋯" thì đóng menu (trừ chỉnh cỡ chữ / phông để bấm nhiều lần)
-['bNew', 'bSaveAs', 'bCol', 'bInstall', 'bTheme'].forEach(id => $(id).addEventListener('click', () => BC.remove('moreopen')));
+['bNew', 'bSaveAs', 'bSpace', 'bCol', 'bInstall', 'bTheme'].forEach(id => $(id).addEventListener('click', () => BC.remove('moreopen')));
 
 /* Tabs */
 function showTab(name) {
@@ -1563,6 +1565,7 @@ $('bNormalize').onclick = () => {
 };
 
 /* ---------- Chèn "Chương" ---------- */
+$('bSpace').onclick = () => $('bNormalize').onclick();
 $('bScanCand').onclick = scanCands;
 function scanCands() {
   if (!ed.value) return toast('Chưa có văn bản.');
@@ -2028,6 +2031,23 @@ ed.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !S.typed && S.undo.length) { e.preventDefault(); undo(); }
 });
 ed.addEventListener('mousedown', () => { S.justFound = false; });
+/* Dán văn bản: mỗi đoạn cách nhau đúng 1 dòng trống, tiêu đề chương có dòng trống quanh */
+ed.addEventListener('paste', e => {
+  const raw = e.clipboardData && e.clipboardData.getData('text/plain');
+  if (!raw || !/[\r\n]/.test(raw)) return;
+  const o = readNorm();
+  let t = Core.normalizeText(raw, { para: 'one', headingSpacing: o.oHeadSp, before: o.before, after: o.after }).text.replace(/\n+$/, '');
+  if (!t) return;
+  e.preventDefault();
+  const s = ed.selectionStart, en = ed.selectionEnd, v = ed.value;
+  // nối với phần trước/sau con trỏ: nếu đang ở đầu/cuối dòng thì chừa 1 dòng trống
+  const pre = v.slice(0, s), post = v.slice(en);
+  if (pre && (/\n$/.test(pre) || /^[ \t]*\r?\n/.test(raw))) t = '\n'.repeat(2 - (pre.match(/\n{0,2}$/)[0].length)) + t;
+  if (post && (/^\n/.test(post) || /\n[ \t]*$/.test(raw))) t = t + '\n'.repeat(2 - (post.match(/^\n{0,2}/)[0].length));
+  if (t.length < 300000 && document.execCommand && document.execCommand('insertText', false, t)) return;
+  setText(pre + t + post, 'Dán văn bản');
+  const c = s + t.length; ed.setSelectionRange(c, c);
+});
 document.addEventListener('keydown', e => {
   const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
   if (mod && k === 's') { e.preventDefault(); save(e.shiftKey); }
