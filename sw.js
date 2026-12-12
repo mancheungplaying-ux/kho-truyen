@@ -1,6 +1,6 @@
 /* Biên tập truyện — lưu sẵn ứng dụng để chạy khi không có mạng.
    Khi sửa index.html, tăng số phiên bản dưới đây để máy người dùng nhận bản mới. */
-const VERSION = 'btt-v15';
+const VERSION = 'btt-v16';
 const FILES = ['./', './index.html', './tu-dien.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

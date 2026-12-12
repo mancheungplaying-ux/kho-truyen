@@ -287,7 +287,7 @@ dialog .row{justify-content:flex-end}
   .edtitle{font-size:24px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   #ed{padding:8px 18px 40vh;padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
   .center{gap:0}
-  .ftool{order:2;position:relative;z-index:10;align-self:stretch;margin:6px 10px calc(8px + env(safe-area-inset-bottom));border-radius:16px;padding:5px 6px;justify-content:space-between}
+  .ftool{order:2;position:relative;z-index:10;align-self:stretch;margin:6px 10px 0;border-radius:16px 16px 0 0;padding:5px 6px calc(5px + env(safe-area-inset-bottom));justify-content:space-between}
   .ftool button{min-width:36px;height:38px;font-size:15px}
   .ftool .vs,.ftool select{display:none}
   .ftool .sp{flex:1}
@@ -515,7 +515,7 @@ dialog .row{justify-content:flex-end}
       <button id="bPrevCh" title="Chương trước (Alt+PageUp)" aria-label="Chương trước"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
       <button id="bNextCh" title="Chương sau (Alt+PageDown). Ở chương cuối: thêm chương mới" aria-label="Chương sau"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
       <span class="sp only-narrow"></span>
-      <button id="bDone" class="only-narrow">Xong</button>
+      <button id="bDone" class="only-narrow" title="Lưu tệp đang mở">Lưu</button>
     </div>
     <div class="edcard card">
       <div class="edhead">
@@ -1199,7 +1199,7 @@ $('mFocus').onclick = $('bFocus2').onclick = () => setFocus(true);
 $('bSide').onclick = () => { P.noside = !P.noside; BC.toggle('noside', P.noside); savePrefs(); };
 BC.toggle('noside', !!P.noside);
 $('bFind').onclick = () => openFind();
-$('bDone').onclick = () => ed.blur();
+$('bDone').onclick = () => save(false);
 $('bFontDn2').onclick = () => $('bFontDn').click(); $('bFontUp2').onclick = () => $('bFontUp').click();
 $('bOpen2').onclick = () => { BC.remove('moreopen'); openFile(); };
 document.addEventListener('click', e => { if (BC.contains('moreopen') && !e.target.closest('#more,#bMore')) BC.remove('moreopen'); });
